@@ -1,29 +1,31 @@
-import ReactPaginate, { type ReactPaginateProps } from "react-paginate";
+import ReactPaginate from "react-paginate";
 import css from "./Pagination.module.css";
 
 interface PaginationProps {
   pageCount: number;
-  onPageChange: (selectedPage: number) => void;
+  currentPage: number;
+  onPageChange: (page: number) => void;
 }
 
 export default function Pagination({
   pageCount,
+  currentPage,
   onPageChange,
 }: PaginationProps) {
-  const handlePageChange: ReactPaginateProps["onPageChange"] = (event) => {
-    onPageChange(event.selected + 1);
-  };
-
   return (
     <ReactPaginate
-      className={css.pagination}
+      breakLabel="..."
+      nextLabel=">"
+      previousLabel="<"
+      pageCount={pageCount}
+      forcePage={currentPage - 1}
+      onPageChange={(selected) => onPageChange(selected.selected + 1)}
+      containerClassName={css.pagination}
       pageClassName={css.page}
       activeClassName={css.active}
-      previousClassName={css.prev}
-      nextClassName={css.next}
-      breakClassName={css.break}
-      pageCount={pageCount}
-      onPageChange={handlePageChange}
+      previousClassName={css.page}
+      nextClassName={css.page}
+      breakClassName={css.page}
     />
   );
 }

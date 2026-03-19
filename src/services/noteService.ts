@@ -8,11 +8,8 @@ export interface FetchNotesParams {
 }
 
 export interface FetchNotesResponse {
-  page: number;
-  perPage: number;
-  totalPages: number;
-  totalItems: number;
   notes: Note[];
+  totalPages: number;
 }
 
 export interface CreateNotePayload {
@@ -21,9 +18,7 @@ export interface CreateNotePayload {
   tag: Note["tag"];
 }
 
-export interface DeleteNoteResponse {
-  id: string;
-}
+export type DeleteNoteResponse = Note;
 
 const API_URL = "https://notehub-public.goit.study/api/notes";
 

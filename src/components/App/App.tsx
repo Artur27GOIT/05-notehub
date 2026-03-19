@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 
 import {
   fetchNotes,
-  createNote,
-  deleteNote,
   type FetchNotesResponse,
-  type CreateNotePayload,
 } from "../../services/noteService";
 
 import NoteList from "../NoteList/NoteList";
@@ -28,29 +25,16 @@ export default function App() {
     setPage(1);
   }, 300);
 
-  const { data, isLoading, isError } = useQuery<FetchNotesResponse>({
-    queryKey: ["notes", page, search],
-    queryFn: () => fetchNotes({ page, perPage: 12, search }),
-  });
+  const { data, isLoading, isError, isFetching } = useQuery<FetchNotesResponse>(
+    {
+      queryKey: ["notes", page, search],
+      queryFn: () => fetchNotes({ page, perPage: 12, search }),
+      placeholderData: keepPreviousData,
+    },
+  );
 
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 0;
-
-  const queryClient = useQueryClient();
-
-  const { mutate: createNoteMutation } = useMutation({
-    mutationFn: (payload: CreateNotePayload) => createNote(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
-
-  const { mutate: deleteNoteMutation } = useMutation({
-    mutationFn: (id: string) => deleteNote(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
 
   return (
     <div className={css.app}>
@@ -60,6 +44,7 @@ export default function App() {
         {totalPages > 1 && (
           <Pagination
             pageCount={totalPages}
+            currentPage={page}
             onPageChange={(newPage) => setPage(newPage)}
           />
         )}
@@ -72,19 +57,13 @@ export default function App() {
       {isLoading && <p>Loading...</p>}
       {isError && <p>Error loading notes</p>}
 
-      {notes.length > 0 && (
-        <NoteList notes={notes} onDelete={(id) => deleteNoteMutation(id)} />
-      )}
+      {notes.length > 0 && <NoteList notes={notes} />}
+
+      {isFetching && !isLoading && <p>Loading page...</p>}
 
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm
-            onSubmit={(values) => {
-              createNoteMutation(values);
-              setIsModalOpen(false);
-            }}
-            onCancel={() => setIsModalOpen(false)}
-          />
+          <NoteForm onCancel={() => setIsModalOpen(false)} />
         </Modal>
       )}
     </div>
